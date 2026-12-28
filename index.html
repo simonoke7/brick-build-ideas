@@ -2046,7 +2046,7 @@ const edges=new Map(),edgeOf=(W,H)=>{const K=W+'x'+H;if(!edges.has(K)){const c=d
 // evening: a solid darker sky, with the same faint strokes
 const duskOn=(x,q,c,p)=>{if(p<=0)return;const xs=q.map(e=>e[0]),ys=q.map(e=>e[1]),L=Math.min(...xs),T=Math.min(...ys);x.save();x.globalCompositeOperation='source-atop';wash(x,q,c,.96*p);x.beginPath();q.forEach((e,i)=>i?x.lineTo(...e):x.moveTo(...e));x.clip();x.translate(L,T);strokes(x,Math.max(...xs)-L,Math.max(...ys)-T,mix(c,.2),10,3.2,.5*p,4);x.restore()};
 const RUB=1.2;let running=null;
-const stop=()=>{if(!running)return;cancelAnimationFrame(running.id);running.box.remove();const s=running.still;running=null;s.style.visibility=''};
+const stop=()=>{if(!running)return;cancelAnimationFrame(running.id);running.box.remove();const{still:s,v,pads}=running;running=null;s.style.visibility='';for(const c of[...Object.values(v?.C||{}),...pads])c.width=c.height=0};
 // One scene per build: {T: seconds, fit: where the model stands, at(t,v): how it moves, layers: which bricks are always drawn before which, parts(list,a,v): bricks that move, d(back,front,t,v,p,a): the drawing}
 const play=b=>{stop();const sc=SCENES[b.key],pose=document.querySelector('.pose'),still=pose?.querySelector('svg');if(!sc||!still||pose.classList.contains('back'))return;
  const F=document.querySelector('.front'),fr=F.getBoundingClientRect(),sr=still.getBoundingClientRect(),top=document.querySelector('.by').getBoundingClientRect().bottom+2,bot=document.querySelector('.row').getBoundingClientRect().top-6,vb=still.viewBox.baseVal,k=Math.min(sr.width/vb.width,sr.height/vb.height),ox=sr.left+(sr.width-vb.width*k)/2-fr.left,oy=sr.top+(sr.height-vb.height*k)/2-top,w=fr.width,h=bot-top,dpr=Math.min(2,devicePixelRatio||1);
@@ -2073,7 +2073,7 @@ const play=b=>{stop();const sc=SCENES[b.key],pose=document.querySelector('.pose'
    g0.setAttribute('transform',`scale(${U}) translate(${px+a.x} ${py+a.y}) rotate(${a.r}) scale(${sx} ${sy}) translate(${lerp(x0,x1,e)-px} ${lerp(y0,y1,e)-py}) scale(${S})`);if(a.o!=null)g0.style.opacity=a.o;if(sc.own)sc.own.forEach((c,i)=>{const e=cam0.p(...c),[S,dy,rr,dx=0]=a.g[i],w=cam0.p(c[0]+dx,c[1],c[2]);g0.children[i].setAttribute('transform',`translate(${w[0]} ${w[1]+dy*cam0.k}) rotate(${rr}) scale(${S}) translate(${-e[0]} ${-e[1]})`)});
    if(t<drawn+.038&&t>drawn)return;drawn=t;const sd=Math.floor(t*8)%4;
    for(const x of[X,Y]){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,A.width,A.height);x.setTransform(dpr*U,0,0,dpr*U,0,0)}
-   skyOn(X,A.width,A.height,U*dpr,t);sc.d(Kit(X,v,t,sd),Kit(Y,v,t,sd+4),t,v,(a,d)=>span(t,a,a+d),a);rub(t,v)}}
+   if(running)running.v=v;skyOn(X,A.width,A.height,U*dpr,t);sc.d(Kit(X,v,t,sd),Kit(Y,v,t,sd+4),t,v,(a,d)=>span(t,a,a+d),a);rub(t,v)}}
  // rub it all out again
  const rub=(t,v)=>{const r=(t-(T-RUB-.08))/RUB;if(r<=0)return;
   // four wide, slightly slanting strokes; most of the time goes on the strokes, very little on the turns
@@ -2086,7 +2086,7 @@ const play=b=>{stop();const sc=SCENES[b.key],pose=document.querySelector('.pose'
    for(let k=0;k<7;k++){const e=((t*3.1+k/7)%1),cx=p-dir*g*(.7+e*1.5+(k%3)*.2),cy=o+g*(.15+e*e*1.1+((k*5)%4)*.12);Y.globalAlpha=1-e;Y.fillStyle=k%2?'#e98aae':'#c96a90';Y.beginPath();Y.ellipse(cx,cy,g*.055,g*.035,k,0,7);Y.fill();Y.globalAlpha=1}
    // a chunky pink rubber in a blue paper sleeve
    F([[-.95,.42],[-.8,.62],[.95,.62],[1.1,.42]],'#d9739b');F([[-1.05,-.38],[-1.12,.2],[-.95,.45],[1,.45],[1.12,.3],[1.05,-.38]],'#f59abb');F([[-.12,-.4],[-.12,.63],[.95,.63],[1.12,.42],[1.07,-.4]],'#3f7fd0');wash(Y,Q([[.08,-.4],[.08,.63],[.3,.63],[.3,-.4]]),'#ffffff',.95);wash(Y,Q([[-.95,-.27],[-.98,-.12],[-.25,-.12],[-.25,-.27]]),'#ffd0e0',.9)}};
- const base=frame;frame=t=>{const q=Math.min(cl(t/.2),cl((T-t)/.28));still.style.visibility=q<1?'':'hidden';box.style.opacity=q;base(t)};running={box,still,id:0,frame,secs:T};if(play.hold)return;let t0;const go=n=>{if(!running)return;t0??=n;const t=(n-t0)/1000;if(t>=T){stop();return}frame(t);running.id=requestAnimationFrame(go)};frame(0);running.id=requestAnimationFrame(go)};
+ const base=frame;frame=t=>{const q=Math.min(cl(t/.2),cl((T-t)/.28));still.style.visibility=q<1?'':'hidden';box.style.opacity=q;base(t)};{const q=pose.getBoundingClientRect();running={box,still,id:0,frame,secs:T,pads:[A,Z],wide:innerWidth,spot:[q.width,q.height],now:0}}if(play.hold)return;let t0;const go=n=>{if(!running)return;t0??=n;const t=(n-t0)/1000;if(t>=T){stop();return}running.now=t;frame(t);running.id=requestAnimationFrame(go)};frame(0);running.id=requestAnimationFrame(go)};
 // ---- What would a child do with it? One simple action by the model; the pencil only adds the place and the reason.
 // go(t,a,b,S): drives S studs between a and b seconds. to(X,D,Dt,v): where something X studs along (once stopped) is, after driving D of Dt studs
 const go=(t,a,b,S)=>S*(t<=a?0:t>=b?1:(u=>u<.2?u*u*2.5:u>.8?1-(1-u)**2*2.5:.1+(u-.2)*4/3)(span(t,a,b))),to=(X,D,Dt,v)=>X+(D-Dt)*v.f,bump=(t,s=1)=>-Math.abs(Math.sin(t*15))*2.2*s,lie=(k,X,Y,a,fn)=>{k.x.save();k.x.translate(X,Y);k.x.rotate(a*R);fn();k.x.restore()},raised=(k,y,fn)=>{k.x.save();k.x.translate(0,y);fn();k.x.restore()};
@@ -3270,8 +3270,13 @@ london:{T:4,fit:{h:.6,w:.56,b:.965,x:196},layers:[m=>m.s<15,m=>m.s>18,()=>1],own
    {const[X,Y]=g(346),T=x=>{s1(X+x,Y,[[-11,8],[-11,-62],[11,-62],[11,8]],'#b9b3a4');s1(X+x,Y,[[-12,-62],[0,-92],[12,-62]],'#5f8aa6',{gap:4});for(const a of[-10,10])s1(X+x+a,Y,[[-3,-58],[-3,-70],[0,-79],[3,-70],[3,-58]],'#b9b3a4',{gap:2.4,ink:1});k.sh([[X+x-4,Y-34],[X+x-4,Y-46],[X+x,Y-52],[X+x+4,Y-46],[X+x+4,Y-34]],'#5a6470',q,{gap:2.4,ink:1})};k.ln([[X-50,Y-14],[X-34,Y-24],[X-20,Y-50]],'#3f8fc8',4,q);k.sh([[X-20,Y-54],[X+30,Y-54],[X+30,Y-46],[X-20,Y-46]],'#3f8fc8',q,{gap:3});T(-20);T(30);k.sh([[X-60,Y-14],[X+60,Y-14],[X+60,Y-7],[X-60,Y-7]],'#3f8fc8',q,{gap:3})}})}}
 });
 const calm=matchMedia('(prefers-reduced-motion:reduce)');window.PLAY=play;window.RUN=()=>running;
-const open=()=>{stop();clearTimeout(open.t);if(now&&SCENES[now.key]&&!calm.matches&&!play.hold)open.t=setTimeout(()=>{if(!document.hidden)play(now)},450)};
-addEventListener('hashchange',open);addEventListener('resize',stop);addEventListener('scroll',()=>{if(running&&scrollY>innerHeight)stop()},{passive:true});open();
+// Play when a page opens. If the page is hidden just then, wait until it is looked at. If it could not start, try once more.
+let due=null;const begin=again=>{const b=due;if(!b||b!==now||calm.matches||play.hold||document.hidden)return;try{play(b)}catch{stop()}if(running)due=null;else if(again)open.t=setTimeout(()=>begin(0),500);else due=null};
+const open=()=>{stop();clearTimeout(open.t);due=now&&SCENES[now.key]?now:null;if(due)open.t=setTimeout(()=>begin(1),450)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&due){clearTimeout(open.t);open.t=setTimeout(()=>begin(1),250)}});
+// A phone's address bar sliding in or out also counts as a resize. Carry on unless the picture itself has changed size.
+const resized=()=>{if(!running)return;const r=running,q=document.querySelector('.pose')?.getBoundingClientRect();if(q&&innerWidth===r.wide&&Math.abs(q.width-r.spot[0])<3&&Math.abs(q.height-r.spot[1])<3)return;const early=r.now<1.6;stop();if(early&&now&&!play.hold){due=now;clearTimeout(open.t);open.t=setTimeout(()=>begin(1),200)}};
+addEventListener('hashchange',open);addEventListener('resize',resized);addEventListener('scroll',()=>{if(running&&scrollY>innerHeight)stop()},{passive:true});open();
 document.addEventListener('click',e=>{if(e.target.closest('.pose')&&now&&SCENES[now.key]&&!document.querySelector('.pose').classList.contains('back'))play(now)});
 window.BUILDS=B;window.PDF=makePdf;window.SETS=b=>Array.from({length:b.last||Math.max(...b.parts.map(m=>m.s))},(_,i)=>{const S=stage(b,i+1);return b.parts.map((m,j)=>m.s<=i+1&&(!S||S.has(m))?j:-1).filter(j=>j>=0)});
 }
