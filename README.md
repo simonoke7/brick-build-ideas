@@ -6,7 +6,7 @@ Picture-only building steps for 68 models, all made from the LEGO 10713 Creative
 
 - Builds are grouped into six themes, with the easiest first
 - Each one shows the bricks you need, then one picture per step
-- Every model has a short pencil animation. Tap the model to play it again
+- Every model has a short pencil animation. Press the play button to see it again
 - The printer button saves the steps as a PDF
 
 It works on phones and computers, with nothing to install.

@@ -86,7 +86,13 @@ main>.cover{background:#fff;padding:18px 24px 14px}.cover h1{line-height:0;text-
 .row{display:flex;gap:12px;margin:22px 0 0}
 .row .go{flex:1;margin:0;gap:10px;max-width:none}.row .go svg{width:26px;height:26px}
 .row .turn{position:static;flex:none;width:64px;height:64px;background:#fff;border:3px solid var(--ink)}
-.row .turn:hover{background:#ffeecd}
+.row .turn:hover,.again:hover{background:#ffeecd}
+.row{position:relative}
+.again{position:absolute;right:8px;bottom:calc(100% + 6px);z-index:3;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);border:3px solid var(--ink);cursor:pointer;opacity:0;visibility:hidden}
+.again svg{width:24px;height:24px;display:block}
+.rest .again{opacity:1;visibility:visible;transition:opacity .3s}
+@media(max-width:379px){.front .row{margin-top:44px}.again{width:44px;height:44px;right:10px;bottom:calc(100% + 4px)}}
+@media(min-width:900px){.front .row{margin-top:48px}}
 .row .turn[aria-pressed=true]{background:var(--ink)}
 .fin{background:var(--cover);padding:28px 16px}
 .fin svg{display:block;width:min(100%,460px);height:auto;margin:0 auto}
@@ -1835,7 +1841,7 @@ const page=b=>{const last=b.last||Math.max(...b.parts.map(m=>m.s));return`<heade
  <div class="head"><h1>${b.name} <span class="tail"><span class="n">(${real(b)} pieces)</span><button class="print" aria-label="Save these steps as a PDF to print"${files?'':' hidden'}>${PRINTER}</button></span></h1>${HOUSE}</div>
  <p class="by">by ${b.page?`LEGO <a href="https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6242039.pdf#page=${b.page}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C9.500 4.500 6 4 3 4.500v14c3-.5 6.500 0 9 2 2.500-2 6-2.500 9-2v-14c-3-.5-6.500 0-9 2zv14"/></svg>See the booklet</a>`:(b.by||'Lenarex')+' '}${b.video?`<a href="https://youtu.be/${b.video}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14.5-8.5z"/></svg>Watch on YouTube</a>`:''}</p>
  <div id="hero"><div class="pose">${front(b)}${front(b,1)}</div></div>
- <div class="row"><a class="go" href="#${b.key}">Jump to steps<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.500 12 19l6.500-6.500"/></svg></a><button class="turn" data-n="0" aria-pressed="false" aria-label="See the finished model from the other side">${ICON}</button></div></div>
+ <div class="row"><button class="again" aria-label="Play the animation"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 5.600v12.800L19 12z"/></svg></button><a class="go" href="#${b.key}">Jump to steps<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.500 12 19l6.500-6.500"/></svg></a><button class="turn" data-n="0" aria-pressed="false" aria-label="See the finished model from the other side">${ICON}</button></div></div>
  <section class="inv" aria-label="All ${real(b)} bricks"><ul id="list"${tally(b.parts).length<18?' class="few"':''}>${tally(b.parts).sort((a,b)=>ORDER.indexOf(a.m.c)-ORDER.indexOf(b.m.c)||a.m.w*a.m.d-b.m.w*b.m.d).map(({m,n})=>{
  const c=cam(...FRONT,m.w*m.d>20?7.6:m.w*m.d>10?14:17),g=G([solo(m)],c,1,1,1);
  return`<li><svg viewBox="0 0 ${f(g.w+2)} ${f(g.h+2)}" style="--w:${f(g.w+2)}px" role="img" aria-label="${NAME[m.id]}">${g.svg}</svg><strong>${n}x</strong><span>${m.id}</span><span>${C[m.c][2]}</span></li>`}).join('')}${(b.strings||[]).map(n=>`<li><svg viewBox="0 0 62 46" style="--w:62px" role="img" aria-label="String">${loop(4,4,54,38)}</svg><strong>${n} cm</strong><span>String</span><span>Not in the box</span></li>`).join('')}</ul></section></header>
@@ -2045,8 +2051,8 @@ const skyOn=(x,W,H,u,t)=>{const c=skyOf(W,H,u),q=span(t,0,.42);x.save();x.setTra
 const edges=new Map(),edgeOf=(W,H)=>{const K=W+'x'+H;if(!edges.has(K)){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),r=rng(31),s=Math.max(1,W/390);x.fillRect(0,9*s,W,H-18*s);x.lineCap='round';for(const y0 of[7,H/s-7])for(let i=0;i<3;i++){let X=-12;while(X<W/s+12){const L=16+r()*46;x.lineWidth=(3+r()*2.4)*s;x.globalAlpha=.55+r()*.45;const y=y0+(y0<20?1:-1)*(i*1.7-1.4+r()*3.4);x.beginPath();x.moveTo(X*s,y*s);x.lineTo((X+L)*s,(y+r()*2.4-1.2)*s);x.stroke();X+=L*(.72+r()*.4)}}edges.set(K,`url(${c.toDataURL()}) 0 0/100% 100% no-repeat`)}return edges.get(K)};
 // evening: a solid darker sky, with the same faint strokes
 const duskOn=(x,q,c,p)=>{if(p<=0)return;const xs=q.map(e=>e[0]),ys=q.map(e=>e[1]),L=Math.min(...xs),T=Math.min(...ys);x.save();x.globalCompositeOperation='source-atop';wash(x,q,c,.96*p);x.beginPath();q.forEach((e,i)=>i?x.lineTo(...e):x.moveTo(...e));x.clip();x.translate(L,T);strokes(x,Math.max(...xs)-L,Math.max(...ys)-T,mix(c,.2),10,3.2,.5*p,4);x.restore()};
-const RUB=1.2;let running=null;
-const stop=()=>{if(!running)return;cancelAnimationFrame(running.id);running.box.remove();const{still:s,v,pads}=running;running=null;s.style.visibility='';for(const c of[...Object.values(v?.C||{}),...pads])c.width=c.height=0};
+const RUB=1.2;let running=null;const rest=(on=1)=>document.querySelector('.front')?.classList.toggle('rest',!!on);
+const stop=()=>{if(!running)return;cancelAnimationFrame(running.id);running.box.remove();const{still:s,v,pads}=running;running=null;s.style.visibility='';rest();for(const c of[...Object.values(v?.C||{}),...pads])c.width=c.height=0};
 // One scene per build: {T: seconds, fit: where the model stands, at(t,v): how it moves, layers: which bricks are always drawn before which, parts(list,a,v): bricks that move, d(back,front,t,v,p,a): the drawing}
 const play=b=>{stop();const sc=SCENES[b.key],pose=document.querySelector('.pose'),still=pose?.querySelector('svg');if(!sc||!still||pose.classList.contains('back'))return;
  const F=document.querySelector('.front'),fr=F.getBoundingClientRect(),sr=still.getBoundingClientRect(),top=document.querySelector('.by').getBoundingClientRect().bottom+2,bot=document.querySelector('.row').getBoundingClientRect().top-6,vb=still.viewBox.baseVal,k=Math.min(sr.width/vb.width,sr.height/vb.height),ox=sr.left+(sr.width-vb.width*k)/2-fr.left,oy=sr.top+(sr.height-vb.height*k)/2-top,w=fr.width,h=bot-top,dpr=Math.min(2,devicePixelRatio||1);
@@ -2086,7 +2092,7 @@ const play=b=>{stop();const sc=SCENES[b.key],pose=document.querySelector('.pose'
    for(let k=0;k<7;k++){const e=((t*3.1+k/7)%1),cx=p-dir*g*(.7+e*1.5+(k%3)*.2),cy=o+g*(.15+e*e*1.1+((k*5)%4)*.12);Y.globalAlpha=1-e;Y.fillStyle=k%2?'#e98aae':'#c96a90';Y.beginPath();Y.ellipse(cx,cy,g*.055,g*.035,k,0,7);Y.fill();Y.globalAlpha=1}
    // a chunky pink rubber in a blue paper sleeve
    F([[-.95,.42],[-.8,.62],[.95,.62],[1.1,.42]],'#d9739b');F([[-1.05,-.38],[-1.12,.2],[-.95,.45],[1,.45],[1.12,.3],[1.05,-.38]],'#f59abb');F([[-.12,-.4],[-.12,.63],[.95,.63],[1.12,.42],[1.07,-.4]],'#3f7fd0');wash(Y,Q([[.08,-.4],[.08,.63],[.3,.63],[.3,-.4]]),'#ffffff',.95);wash(Y,Q([[-.95,-.27],[-.98,-.12],[-.25,-.12],[-.25,-.27]]),'#ffd0e0',.9)}};
- const base=frame;frame=t=>{const q=Math.min(cl(t/.2),cl((T-t)/.28));still.style.visibility=q<1?'':'hidden';box.style.opacity=q;base(t)};{const q=pose.getBoundingClientRect();running={box,still,id:0,frame,secs:T,pads:[A,Z],wide:innerWidth,spot:[q.width,q.height],now:0}}if(play.hold)return;let t0;const go=n=>{if(!running)return;t0??=n;const t=(n-t0)/1000;if(t>=T){stop();return}running.now=t;frame(t);running.id=requestAnimationFrame(go)};frame(0);running.id=requestAnimationFrame(go)};
+ const base=frame;frame=t=>{const q=Math.min(cl(t/.2),cl((T-t)/.28));still.style.visibility=q<1?'':'hidden';box.style.opacity=q;base(t)};{const q=pose.getBoundingClientRect();running={box,still,id:0,frame,secs:T,pads:[A,Z],wide:innerWidth,b,spot:[q.width,q.height],now:0}}rest(0);if(play.hold)return;let t0;const go=n=>{if(!running)return;t0??=n;const t=(n-t0)/1000;if(t>=T){stop();return}running.now=t;frame(t);running.id=requestAnimationFrame(go)};frame(0);running.id=requestAnimationFrame(go)};
 // ---- What would a child do with it? One simple action by the model; the pencil only adds the place and the reason.
 // go(t,a,b,S): drives S studs between a and b seconds. to(X,D,Dt,v): where something X studs along (once stopped) is, after driving D of Dt studs
 const go=(t,a,b,S)=>S*(t<=a?0:t>=b?1:(u=>u<.2?u*u*2.5:u>.8?1-(1-u)**2*2.5:.1+(u-.2)*4/3)(span(t,a,b))),to=(X,D,Dt,v)=>X+(D-Dt)*v.f,bump=(t,s=1)=>-Math.abs(Math.sin(t*15))*2.2*s,lie=(k,X,Y,a,fn)=>{k.x.save();k.x.translate(X,Y);k.x.rotate(a*R);fn();k.x.restore()},raised=(k,y,fn)=>{k.x.save();k.x.translate(0,y);fn();k.x.restore()};
@@ -3271,8 +3277,10 @@ london:{T:4,fit:{h:.6,w:.56,b:.965,x:196},layers:[m=>m.s<15,m=>m.s>18,()=>1],own
 });
 const calm=matchMedia('(prefers-reduced-motion:reduce)');window.PLAY=play;window.RUN=()=>running;
 // Play when a page opens. If the page is hidden just then, wait until it is looked at. If it could not start, try once more.
-let due=null;const begin=again=>{const b=due;if(!b||b!==now||calm.matches||play.hold||document.hidden)return;try{play(b)}catch{stop()}if(running)due=null;else if(again)open.t=setTimeout(()=>begin(0),500);else due=null};
-const open=()=>{stop();clearTimeout(open.t);due=now&&SCENES[now.key]?now:null;if(due)open.t=setTimeout(()=>begin(1),450)};
+let due=null;const begin=again=>{const b=due;if(!b||b!==now||calm.matches||play.hold||document.hidden)return;try{play(b)}catch{stop()}if(running)due=null;else if(again)open.t=setTimeout(()=>begin(0),500);else{due=null;rest()}};
+const open=()=>{stop();rest(0);clearTimeout(open.t);due=now&&SCENES[now.key]?now:null;if(due&&calm.matches)rest();if(due)open.t=setTimeout(()=>begin(1),450)};
+// The play button: it always plays from the front, so turn the model back first.
+document.addEventListener('click',e=>{if(e.target.closest('.row .turn')){due=null;rest();return}if(!e.target.closest('.again')||!now)return;clearTimeout(open.t);due=null;document.querySelector('.pose').classList.remove('back');document.querySelector('.row .turn').setAttribute('aria-pressed','false');play(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&due){clearTimeout(open.t);open.t=setTimeout(()=>begin(1),250)}});
 // A phone's address bar sliding in or out also counts as a resize. Carry on unless the picture itself has changed size.
 const resized=()=>{if(!running)return;const r=running,q=document.querySelector('.pose')?.getBoundingClientRect();if(q&&innerWidth===r.wide&&Math.abs(q.width-r.spot[0])<3&&Math.abs(q.height-r.spot[1])<3)return;const early=r.now<1.6;stop();if(early&&now&&!play.hold){due=now;clearTimeout(open.t);open.t=setTimeout(()=>begin(1),200)}};
